@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "md-to-pdf-press"
-version = "0.1.0"
+version = "0.2.0"
 description = 'Offline, zero-token Markdown-to-PDF desktop studio and CLI with automatic Arabic RTL / English LTR BiDi isolation, vector Mermaid diagrams, GitHub Alerts, and merged book TOCs.'
 readme = "README.md"
 license = {text = "MIT"}

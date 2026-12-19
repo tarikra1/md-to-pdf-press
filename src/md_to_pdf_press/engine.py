@@ -58,6 +58,7 @@ class ConvertOptions:
     book_title: Optional[str] = None
     book_subtitle: Optional[str] = None
     font_scale: float = 1.0         # 0.85 .. 1.25
+    css_file: Optional[Path] = None
 
 
 @dataclass
@@ -774,6 +775,11 @@ def build_html_document(
     ).replace("</", "<\\/")
 
     css = build_stylesheet(opts, doc_dir)
+    custom_css = ""
+    if opts.css_file is not None:
+        # Link the original file so relative fonts and images resolve alongside it.
+        css_uri = html.escape(opts.css_file.resolve().as_uri())
+        custom_css = f'\n  <link rel="stylesheet" href="{css_uri}">'
 
     mermaid_vars = (
         {
@@ -807,7 +813,7 @@ def build_html_document(
 <head>
   <meta charset="UTF-8" />
   <title>{html.escape(auto_title)}</title>
-  <style>{css}</style>
+  <style>{css}</style>{custom_css}
   <script src="{marked_uri}"></script>
   <script src="{mermaid_uri}"></script>
 </head>
@@ -1472,6 +1478,7 @@ async def convert_batch_async(
                         book_title=opts.book_title,
                         book_subtitle=opts.book_subtitle,
                         font_scale=opts.font_scale,
+                        css_file=opts.css_file,
                     )
                     html_str, title, doc_dir = build_html_document(chapters, merged_opts)
                     html_file = tmp_html_dir / "merged_book.html"
@@ -1534,6 +1541,7 @@ def main() -> int:
     )
     parser.add_argument("inputs", nargs="+", help="Markdown files (.md) or folders")
     parser.add_argument("--theme", choices=["light", "dark"], default="light")
+    parser.add_argument("--css-file", type=Path, help="Apply a local stylesheet after the built-in theme")
     parser.add_argument("--orientation", choices=["portrait", "landscape"], default="portrait")
     parser.add_argument("--paper", choices=["A4", "Letter"], default="A4")
     parser.add_argument("--dir", choices=["auto", "rtl", "ltr"], default="auto")
@@ -1549,6 +1557,10 @@ def main() -> int:
     parser.add_argument("--scale", type=float, default=1.0, help="Font size scale (default 1.0)")
 
     args = parser.parse_args()
+    if args.css_file is not None:
+        args.css_file = args.css_file.expanduser()
+        if not args.css_file.is_file() or not os.access(args.css_file, os.R_OK):
+            parser.error(f"--css-file must be a readable file: {args.css_file}")
     md_files = discover_markdown_files(args.inputs, recursive=not args.no_recursive)
     if not md_files:
         print("No Markdown (.md) files found in the provided paths.", file=sys.stderr)
@@ -1565,6 +1577,7 @@ def main() -> int:
         book_title=args.title,
         book_subtitle=args.subtitle,
         font_scale=args.scale,
+        css_file=args.css_file,
     )
 
     def _cli_progress(done: int, total: int, msg: str):

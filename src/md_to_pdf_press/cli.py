@@ -12,6 +12,7 @@ from . import __version__
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="md2pdf-press",
+        epilog="Use --css-file PATH to apply a local stylesheet after the built-in theme.",
         description='Offline, zero-token Markdown-to-PDF desktop studio and CLI with automatic Arabic RTL / English LTR BiDi isolation, vector Mermaid diagrams, GitHub Alerts, and merged book TOCs.',
     )
     parser.add_argument(

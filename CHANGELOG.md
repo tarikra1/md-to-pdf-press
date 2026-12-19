@@ -2,6 +2,10 @@
 
 All notable changes to `md-to-pdf-press` are documented in this file.
 
+## [0.2.1] - 2026-12-19
+### Added
+- Apply a local stylesheet after either theme with `--css-file` for individual PDFs and merged books.
+
 ## [0.2.0] - 2026-12-14
 ### Added
 - feat: add cross-platform Linux/macOS browser discovery and preflight document diagnostics (v0.2.0)

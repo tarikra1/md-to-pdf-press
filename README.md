@@ -68,6 +68,26 @@ md2pdf-press architecture.md --theme dark --orientation landscape
 md2pdf-press ch01.md ch02.md ch03.md --mode merged --cover --toc --title "Systems Handbook" --merged-out handbook.pdf
 ```
 
+### Custom styles
+
+To replace the built-in page labels with your own header and footer, save the
+following as `editorial.css` and run
+`md2pdf-press report.md --css-file editorial.css --no-page-numbers`.
+The header and footer require Chromium support for CSS page margin boxes.
+
+```css
+:root { --accent-brass: #b45309; }
+body { font-family: Georgia, serif; }
+@page {
+  @top-left { content: "Engineering"; }
+  @bottom-right { content: counter(page) " / " counter(pages); }
+}
+```
+
+The stylesheet loads after the light or dark theme for both individual and merged
+PDFs. Relative asset paths resolve from the stylesheet's directory. Use a trusted
+stylesheet with local assets to keep rendering offline.
+
 ### Python API
 
 ```python
